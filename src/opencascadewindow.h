@@ -36,7 +36,7 @@
 #include <Aspect_Window.hxx>
 
 /*
-  occWindow class implements Aspect_Window interface using Qt API
+  OpenCascadeWindow class implements Aspect_Window interface using Qt API
   as a platform-independent source of window geometry information.
   A similar class should be used instead of platform-specific OCC
   classes (WNT_Window, Xw_Window) in any Qt 5 application using OCC
@@ -55,19 +55,19 @@
   of Aspect_Window interface at application level.
 */
 
-class occWindow : public Aspect_Window
+class OpenCascadeWindow : public Aspect_Window
 {
-    DEFINE_STANDARD_RTTIEXT(occWindow, Aspect_Window)
+    DEFINE_STANDARD_RTTIEXT(OpenCascadeWindow, Aspect_Window)
 
 public:
 
     // constructor
-    occWindow(QWidget *parent = nullptr);
+    OpenCascadeWindow(QWidget *parent = nullptr);
 
     virtual void Destroy();
 
     // destructor
-    ~occWindow() {Destroy();}
+    ~OpenCascadeWindow() {Destroy();}
 
     // Returns native Window handle
     virtual Aspect_Drawable NativeHandle() const override;

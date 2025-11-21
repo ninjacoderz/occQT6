@@ -1,0 +1,8 @@
+{
+    "files.associations": {
+        "qtoolbar": "cpp",
+        "qwidget": "cpp",
+        "queue": "cpp",
+        "stack": "cpp"
+    }
+}

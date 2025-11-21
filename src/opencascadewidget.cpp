@@ -26,7 +26,7 @@
 ** DEALINGS IN THE SOFTWARE.                                                **
 *****************************************************************************/
 
-#include "occwidget.h"
+#include "opencascadewidget.h"
 
 // Qt headers
 #include <Standard_WarningsDisable.hxx>
@@ -94,18 +94,18 @@
 #include "emptyspacerwidget.h"
 #include "hirespixmap.h"
 
-occWidget::occWidget(QWidget *parent)
+OpenCascadeWidget::OpenCascadeWidget(QWidget *parent)
     : QWidget(parent)
 {
     // add toolBar
     auto layout = new QVBoxLayout(this);
     layout->setSpacing(0);
-    layout->setContentsMargins(3,3,3,3);
+    layout->setContentsMargins(0,0,0,0);
 
     _toolBar = new QToolBar;
     layout->addWidget(_toolBar);
 
-    _occView = new occView(this);
+    _occView = new OpenCascadeView(this);
     layout->addWidget(_occView);
 
     this->setLayout(layout);
@@ -113,8 +113,13 @@ occWidget::occWidget(QWidget *parent)
 
     // show and force size update to redraw occt window
     this->show();
-    this->setMinimumSize(QSize(800,600));
-    this->setWindowTitle("Qt6 with OpenCASCADE demo - occQt6");
+    this->setMinimumSize(QSize(1480,980));
+    this->setWindowTitle("DigiCAD - 2025");
+}
+
+OpenCascadeWidget::~OpenCascadeWidget(){
+    delete _occView;
+    delete _toolBar;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -125,7 +130,7 @@ occWidget::occWidget(QWidget *parent)
 // ------------------------------------------------------------------------------------------------
 // private functions
 // ------------------------------------------------------------------------------------------------
-void occWidget::about()
+void OpenCascadeWidget::about()
 {
     QString datetime = QStringLiteral(__DATE__) + QStringLiteral(" ") + QStringLiteral(__TIME__);
 
@@ -134,9 +139,9 @@ void occWidget::about()
     about.setInformativeText(
                 QString("Compiled with Qt %1 and OpenCASCADE %2<br><br>"
                         "Built on %3<br><br>"
-                        "occQt6 is a demo application about Qt and OpenCASCADE, "
-                        "originally developed by Shing Liu.<br><br>"
-                        "Copyright &copy; 2020 Marius Schollmeier<br><br>"
+                        "DigiCAD-2025 is a application based on Qt and OpenCASCADE, "
+                        "originally developed by BinhDigiPRO.<br><br>"
+                        "Copyright &copy; 2025 Nguyen Thanh Binh<br><br>"
                         "Lucide icons are licensed under the "
                         "<a href=\"https://github.com/lucide-icons/lucide/blob/master/LICENSE\">ISC License</a><br><br>"
                         "The program is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE "
@@ -149,7 +154,7 @@ void occWidget::about()
 }
 
 
-QAction* occWidget::addActionToToolBar(QString iconText,
+QAction* OpenCascadeWidget::addActionToToolBar(QString iconText,
                                        QString iconFileName,
                                        QString toolTipText)
 {
@@ -165,7 +170,7 @@ QAction* occWidget::addActionToToolBar(QString iconText,
 }
 
 
-void occWidget::populateToolBar()
+void OpenCascadeWidget::populateToolBar()
 {
     _toolBar->setToolButtonStyle(Qt::ToolButtonFollowStyle);
 #if __APPLE__
@@ -242,38 +247,38 @@ void occWidget::populateToolBar()
     _toolBar->insertWidget(about, empty);
 
     // connections
-    connect(orbitAction, &QAction::triggered, _occView, &occView::orbit);
-    connect(selectAction, &QAction::triggered, _occView, &occView::select);
-    connect(zoomAction, &QAction::triggered, _occView, &occView::zoom);
-    connect(panAction, &QAction::triggered, _occView, &occView::pan);
-    connect(rotateAction, &QAction::triggered, _occView, &occView::rotation);
+    connect(orbitAction, &QAction::triggered, _occView, &OpenCascadeView::orbit);
+    connect(selectAction, &QAction::triggered, _occView, &OpenCascadeView::select);
+    connect(zoomAction, &QAction::triggered, _occView, &OpenCascadeView::zoom);
+    connect(panAction, &QAction::triggered, _occView, &OpenCascadeView::pan);
+    connect(rotateAction, &QAction::triggered, _occView, &OpenCascadeView::rotation);
 
-    connect(reset, &QAction::triggered, _occView, &occView::reset);
+    connect(reset, &QAction::triggered, _occView, &OpenCascadeView::reset);
 
-    connect(boxAction, &QAction::triggered, this, &occWidget::addBox);
-    connect(coneAction, &QAction::triggered, this, &occWidget::addCone);
-    connect(sphereAction, &QAction::triggered, this, &occWidget::addSphere);
-    connect(cylinderAction, &QAction::triggered, this, &occWidget::addCylinder);
-    connect(torusAction, &QAction::triggered, this, &occWidget::addTorus);
-    connect(textAction, &QAction::triggered, this, &occWidget::addText);
+    connect(boxAction, &QAction::triggered, this, &OpenCascadeWidget::addBox);
+    connect(coneAction, &QAction::triggered, this, &OpenCascadeWidget::addCone);
+    connect(sphereAction, &QAction::triggered, this, &OpenCascadeWidget::addSphere);
+    connect(cylinderAction, &QAction::triggered, this, &OpenCascadeWidget::addCylinder);
+    connect(torusAction, &QAction::triggered, this, &OpenCascadeWidget::addTorus);
+    connect(textAction, &QAction::triggered, this, &OpenCascadeWidget::addText);
 
-    connect(filletAction, &QAction::triggered, this, &occWidget::makeFillet);
-    connect(chamferAction, &QAction::triggered, this, &occWidget::makeChamfer);
-    connect(extrudeAction, &QAction::triggered, this, &occWidget::makeExtrude);
-    connect(revolAction, &QAction::triggered, this, &occWidget::makeRevol);
-    connect(loftAction, &QAction::triggered, this, &occWidget::makeLoft);
+    connect(filletAction, &QAction::triggered, this, &OpenCascadeWidget::makeFillet);
+    connect(chamferAction, &QAction::triggered, this, &OpenCascadeWidget::makeChamfer);
+    connect(extrudeAction, &QAction::triggered, this, &OpenCascadeWidget::makeExtrude);
+    connect(revolAction, &QAction::triggered, this, &OpenCascadeWidget::makeRevol);
+    connect(loftAction, &QAction::triggered, this, &OpenCascadeWidget::makeLoft);
 
-    connect(boolCutAction, &QAction::triggered, this, &occWidget::boolCut);
-    connect(boolFuseAction, &QAction::triggered, this, &occWidget::boolFuse);
-    connect(boolCommonAction, &QAction::triggered, this, &occWidget::boolCommon);
+    connect(boolCutAction, &QAction::triggered, this, &OpenCascadeWidget::boolCut);
+    connect(boolFuseAction, &QAction::triggered, this, &OpenCascadeWidget::boolFuse);
+    connect(boolCommonAction, &QAction::triggered, this, &OpenCascadeWidget::boolCommon);
 
-    connect(helixAction, &QAction::triggered, this, &occWidget::testHelix);
+    connect(helixAction, &QAction::triggered, this, &OpenCascadeWidget::testHelix);
 
-    connect(about, &QAction::triggered, this, &occWidget::about);
+    connect(about, &QAction::triggered, this, &OpenCascadeWidget::about);
 }
 
 
-void occWidget::setShapeAttributes(Handle(AIS_Shape) shape, Quantity_Color color)
+void OpenCascadeWidget::setShapeAttributes(Handle(AIS_Shape) shape, Quantity_Color color)
 {
     shape->SetColor(color);
     auto attrib = shape->Attributes();
@@ -286,7 +291,7 @@ void occWidget::setShapeAttributes(Handle(AIS_Shape) shape, Quantity_Color color
 }
 
 
-void occWidget::addBox()
+void OpenCascadeWidget::addBox()
 {
     TopoDS_Shape topoBox = BRepPrimAPI_MakeBox(3.0, 4.0, 5.0).Shape();
     Handle(AIS_Shape) aisBox = new AIS_Shape(topoBox);
@@ -297,7 +302,7 @@ void occWidget::addBox()
 }
 
 
-void occWidget::addCone()
+void OpenCascadeWidget::addCone()
 {
     gp_Ax2 axis;
     axis.SetLocation(gp_Pnt(0.0, 10.0, 0.0));
@@ -318,7 +323,7 @@ void occWidget::addCone()
 }
 
 
-void occWidget::addSphere()
+void OpenCascadeWidget::addSphere()
 {
     gp_Ax2 axis;
     axis.SetLocation(gp_Pnt(0.0, 20.0, 3.0));
@@ -332,7 +337,7 @@ void occWidget::addSphere()
 }
 
 
-void occWidget::addCylinder()
+void OpenCascadeWidget::addCylinder()
 {
     gp_Ax2 axis;
     axis.SetLocation(gp_Pnt(0.0, 30.0, 0.0));
@@ -353,7 +358,7 @@ void occWidget::addCylinder()
 }
 
 
-void occWidget::addTorus()
+void OpenCascadeWidget::addTorus()
 {
     gp_Ax2 axis;
     axis.SetLocation(gp_Pnt(0.0, 40.0, 0.0));
@@ -375,7 +380,7 @@ void occWidget::addTorus()
 }
 
 
-void occWidget::addText()
+void OpenCascadeWidget::addText()
 {
     // Create a structure in this Viewer
     auto aStruct = _occView->getStruct();
@@ -401,7 +406,7 @@ void occWidget::addText()
 }
 
 
-void occWidget::makeFillet()
+void OpenCascadeWidget::makeFillet()
 {
     gp_Ax2 axis;
     axis.SetLocation(gp_Pnt(0.0, 50.0, 0.0));
@@ -421,7 +426,7 @@ void occWidget::makeFillet()
 }
 
 
-void occWidget::makeChamfer()
+void OpenCascadeWidget::makeChamfer()
 {
     gp_Ax2 axis;
     axis.SetLocation(gp_Pnt(8.0, 50.0, 0.0));
@@ -447,7 +452,7 @@ void occWidget::makeChamfer()
 }
 
 
-void occWidget::makeExtrude()
+void OpenCascadeWidget::makeExtrude()
 {
     // prism a vertex result is an edge.
     TopoDS_Vertex vertex = BRepBuilderAPI_MakeVertex(gp_Pnt(0.0, 60.0, 0.0));
@@ -489,7 +494,7 @@ void occWidget::makeExtrude()
 }
 
 
-void occWidget::makeRevol()
+void OpenCascadeWidget::makeRevol()
 {
     gp_Ax1 axis;
 
@@ -537,7 +542,7 @@ void occWidget::makeRevol()
 }
 
 
-void occWidget::makeLoft()
+void OpenCascadeWidget::makeLoft()
 {
     // bottom wire.
     TopoDS_Edge circleEdge = BRepBuilderAPI_MakeEdge(
@@ -581,7 +586,7 @@ void occWidget::makeLoft()
 }
 
 
-void occWidget::boolCut()
+void OpenCascadeWidget::boolCut()
 {
     gp_Ax2 axis;
     axis.SetLocation(gp_Pnt(0.0, 90.0, 0.0));
@@ -616,7 +621,7 @@ void occWidget::boolCut()
 }
 
 
-void occWidget::boolFuse()
+void OpenCascadeWidget::boolFuse()
 {
     gp_Ax2 axis;
     axis.SetLocation(gp_Pnt(0.0, 100.0, 0.0));
@@ -644,7 +649,7 @@ void occWidget::boolFuse()
 }
 
 
-void occWidget::boolCommon()
+void OpenCascadeWidget::boolCommon()
 {
     gp_Ax2 axis;
     axis.SetLocation(gp_Pnt(0.0, 110.0, 0.0));
@@ -671,14 +676,14 @@ void occWidget::boolCommon()
     _occView->fitAll();
 }
 
-void occWidget::testHelix()
+void OpenCascadeWidget::testHelix()
 {
     makeCylindricalHelix();
     makeConicalHelix();
     makeToroidalHelix();
 }
 
-void occWidget::makeCylindricalHelix()
+void OpenCascadeWidget::makeCylindricalHelix()
 {
     Standard_Real radius = 3.0;
     Standard_Real pitch = 1.0;
@@ -731,7 +736,7 @@ void occWidget::makeCylindricalHelix()
 }
 
 
-void occWidget::makeConicalHelix()
+void OpenCascadeWidget::makeConicalHelix()
 {
     Standard_Real radius = 3.0;
     Standard_Real pitch = 1.0;
@@ -782,7 +787,7 @@ void occWidget::makeConicalHelix()
 }
 
 
-void occWidget::makeToroidalHelix()
+void OpenCascadeWidget::makeToroidalHelix()
 {
     Standard_Real radius = 1.0;
     Standard_Real slope = 0.05;

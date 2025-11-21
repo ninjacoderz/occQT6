@@ -26,13 +26,13 @@
 ** DEALINGS IN THE SOFTWARE.                                                **
 *****************************************************************************/
 
-#include "occwindow.h"
+#include "opencascadewindow.h"
 
 #include <QOperatingSystemVersion>
 #include <QSurfaceFormat>
 
 
-occWindow::occWindow(QWidget *parent) :
+OpenCascadeWindow::OpenCascadeWindow(QWidget *parent) :
     Aspect_Window(),
     _devPx(parent->devicePixelRatio()),
     _myWidget(parent)
@@ -44,13 +44,13 @@ occWindow::occWindow(QWidget *parent) :
 }
 
 
-void occWindow::Destroy()
+void OpenCascadeWindow::Destroy()
 {
     _myWidget = nullptr;
 }
 
 
-Aspect_Drawable occWindow::NativeParentHandle() const
+Aspect_Drawable OpenCascadeWindow::NativeParentHandle() const
 {
     auto parentWidget = _myWidget->parentWidget();
     if (parentWidget)
@@ -60,33 +60,33 @@ Aspect_Drawable occWindow::NativeParentHandle() const
 }
 
 
-Aspect_Drawable occWindow::NativeHandle() const
+Aspect_Drawable OpenCascadeWindow::NativeHandle() const
 {
     return (Aspect_Drawable)_myWidget->winId();
 }
 
 
-Standard_Boolean occWindow::IsMapped() const
+Standard_Boolean OpenCascadeWindow::IsMapped() const
 {
     return !( _myWidget->isMinimized() || _myWidget->isHidden() );
 }
 
 
-void occWindow::Map() const
+void OpenCascadeWindow::Map() const
 {
     _myWidget->show();
     _myWidget->update();
 }
 
 
-void occWindow::Unmap() const
+void OpenCascadeWindow::Unmap() const
 {
     _myWidget->hide();
     _myWidget->update();
 }
 
 
-Aspect_TypeOfResize occWindow::DoResize()
+Aspect_TypeOfResize OpenCascadeWindow::DoResize()
 {
     int aMask {0};
     auto aMode = Aspect_TOR_UNKNOWN;
@@ -139,20 +139,20 @@ Aspect_TypeOfResize occWindow::DoResize()
       return aMode;
 }
 
-Standard_Real occWindow::Ratio() const
+Standard_Real OpenCascadeWindow::Ratio() const
 {
     auto aRect = _myWidget->rect();
     return Standard_Real(aRect.right() - aRect.left()) / Standard_Real(aRect.bottom() - aRect.top());
 }
 
-void occWindow::Size(Standard_Integer &theWidth, Standard_Integer &theHeight) const
+void OpenCascadeWindow::Size(Standard_Integer &theWidth, Standard_Integer &theHeight) const
 {
     theWidth = _devPx * _myWidget->rect().right();
     theHeight = _devPx * _myWidget->rect().bottom();
 }
 
 
-void occWindow::Position(Standard_Integer &theX1,
+void OpenCascadeWindow::Position(Standard_Integer &theX1,
                           Standard_Integer &theY1,
                           Standard_Integer &theX2,
                           Standard_Integer &theY2) const
@@ -163,4 +163,4 @@ void occWindow::Position(Standard_Integer &theX1,
     theY2 = _devPx * _myWidget->rect().bottom();
 }
 
-IMPLEMENT_STANDARD_RTTIEXT(occWindow, AspectWindow)
+IMPLEMENT_STANDARD_RTTIEXT(OpenCascadeWindow, Aspect_Window)

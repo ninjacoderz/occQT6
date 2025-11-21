@@ -11,7 +11,7 @@
 #define QT_CLEAN_NAMESPACE         /* avoid definition of INT32 and INT8 */
 #endif
 
-#include "occview.h"
+#include "opencascadeview.h"
 
 // Qt headers
 #include <Standard_WarningsDisable.hxx>
@@ -38,7 +38,7 @@
 #include <OpenGl_GraphicDriver.hxx>
 
 // private headers
-#include "occwindow.h"
+#include "opencascadewindow.h"
 #include "occviewcontextmenu.h"
 
 namespace
@@ -90,7 +90,7 @@ static QCursor* zoomCursor    = nullptr;
 static QCursor* rotCursor     = nullptr;
 
 
-occView::occView(QWidget *parent) : QWidget(parent), _devPx(devicePixelRatio())
+OpenCascadeView::OpenCascadeView(QWidget *parent) : QWidget(parent), _devPx(devicePixelRatio())
 {
     init();
 
@@ -109,8 +109,11 @@ occView::occView(QWidget *parent) : QWidget(parent), _devPx(devicePixelRatio())
     this->update();
 }
 
-occView::~occView()
+OpenCascadeView::~OpenCascadeView()
 {
+    // Delete Qt resources
+    delete _viewActions;
+    delete _raytraceActions;
     delete _backMenu;
 }
 
@@ -118,10 +121,10 @@ occView::~occView()
 // ------------------------------------------------------------------------------------------------
 // protected functions
 // ------------------------------------------------------------------------------------------------
-void occView::init()
+void OpenCascadeView::init()
 {
     Handle(Aspect_DisplayConnection) aDisplayConnection;
-    Handle_OpenGl_GraphicDriver aGraphicDriver;
+    Handle(OpenGl_GraphicDriver) aGraphicDriver;
 
     // Create a 3D viewer.
     aDisplayConnection = new Aspect_DisplayConnection();
@@ -148,7 +151,7 @@ void occView::init()
     if ( _view.IsNull() )
         _view = _context->CurrentViewer()->CreateView();
 
-    Handle(occWindow) hWnd = new occWindow(this);
+    Handle(OpenCascadeWindow) hWnd = new OpenCascadeWindow(this);
 
     _view->SetWindow (hWnd);
     if ( !hWnd->IsMapped() )
@@ -182,31 +185,31 @@ void occView::init()
 
 
 //Get paint engine for the OpenGL viewer.
-QPaintEngine* occView::paintEngine() const
+QPaintEngine* OpenCascadeView::paintEngine() const
 {
     return nullptr;
 }
 
-void occView::paintEvent( QPaintEvent* /*event*/ )
+void OpenCascadeView::paintEvent( QPaintEvent* /*event*/ )
 {
     _view->InvalidateImmediate();
     FlushViewEvents(_context, _view, true);
     //    _view->Redraw();
 }
 
-void occView::resizeEvent( QResizeEvent* /*event*/ )
+void OpenCascadeView::resizeEvent( QResizeEvent* /*event*/ )
 {
     if(!_view.IsNull())
         _view->MustBeResized();
 }
 
-void occView::OnSelectionChanged(const Handle(AIS_InteractiveContext)&,
+void OpenCascadeView::OnSelectionChanged(const Handle(AIS_InteractiveContext)&,
                                  const Handle(V3d_View)&)
 {
     emit selectionChanged();
 }
 
-void occView::wireframe()
+void OpenCascadeView::wireframe()
 {
     QApplication::setOverrideCursor(Qt::WaitCursor);
     _view->SetComputedMode(false);
@@ -217,7 +220,7 @@ void occView::wireframe()
     QApplication::restoreOverrideCursor();
 }
 
-void occView::hlrOn()
+void OpenCascadeView::hlrOn()
 {
     QApplication::setOverrideCursor(Qt::WaitCursor);
     _view->SetComputedMode(true);
@@ -226,7 +229,7 @@ void occView::hlrOn()
     QApplication::restoreOverrideCursor();
 }
 
-void occView::hlrOff()
+void OpenCascadeView::hlrOff()
 {
     QApplication::setOverrideCursor(Qt::WaitCursor);
     _view->SetComputedMode(false);
@@ -234,7 +237,7 @@ void occView::hlrOff()
     QApplication::restoreOverrideCursor();
 }
 
-void occView::shaded()
+void OpenCascadeView::shaded()
 {
     QApplication::setOverrideCursor(Qt::WaitCursor);
     _context->SetDisplayMode(AIS_Shaded, Standard_True);
@@ -245,14 +248,14 @@ void occView::shaded()
 
 }
 
-void occView::setRaytracedShadows(bool state)
+void OpenCascadeView::setRaytracedShadows(bool state)
 {
     _view->ChangeRenderingParams().IsShadowEnabled = state;
     _isShadowsEnabled = state;
     _context->UpdateCurrentViewer();
 }
 
-void occView::setRaytracedReflections(bool state)
+void OpenCascadeView::setRaytracedReflections(bool state)
 {
     _view->ChangeRenderingParams().IsReflectionEnabled = state;
     _isReflectionsEnabled = state;
@@ -260,7 +263,7 @@ void occView::setRaytracedReflections(bool state)
 }
 
 
-void occView::onRaytraceAction()
+void OpenCascadeView::onRaytraceAction()
 {
     auto sentBy = qobject_cast<QAction*>(sender());
 
@@ -286,7 +289,7 @@ void occView::onRaytraceAction()
 }
 
 
-void occView::setRaytracedAntialiasing(bool state)
+void OpenCascadeView::setRaytracedAntialiasing(bool state)
 {
     _view->ChangeRenderingParams().IsAntialiasingEnabled = state;
     _isAntialiasingEnabled = state;
@@ -294,7 +297,7 @@ void occView::setRaytracedAntialiasing(bool state)
 }
 
 
-void occView::enableRaytracing()
+void OpenCascadeView::enableRaytracing()
 {
     if (!_isRaytracing)
         _view->ChangeRenderingParams().Method = Graphic3d_RM_RAYTRACING;
@@ -304,7 +307,7 @@ void occView::enableRaytracing()
     _context->UpdateCurrentViewer();
 }
 
-void occView::disableRaytracing()
+void OpenCascadeView::disableRaytracing()
 {
     if (_isRaytracing)
         _view->ChangeRenderingParams().Method = Graphic3d_RM_RASTERIZATION;
@@ -314,7 +317,7 @@ void occView::disableRaytracing()
 }
 
 
-void occView::updateToggled(bool isOn)
+void OpenCascadeView::updateToggled(bool isOn)
 {
     auto sentBy = qobject_cast<QAction*>(sender());
 
@@ -357,7 +360,7 @@ void occView::updateToggled(bool isOn)
     }
 }
 
-void occView::initCursors()
+void OpenCascadeView::initCursors()
 {
     if ( !defCursor )
         defCursor = new QCursor( Qt::ArrowCursor );
@@ -373,20 +376,20 @@ void occView::initCursors()
         rotCursor = new QCursor (Qt::SizeHorCursor); //new QCursor( QPixmap( ApplicationCommonWindow::getResourceDir() + QString( "/" ) + QObject::tr( "ICON_CURSOR_ROTATE" ) ) );
 }
 
-//QList<QAction*>* occView::getViewActions()
+//QList<QAction*>* OpenCascadeView::getViewActions()
 //{
 //    initViewActions();
 //    return _viewActions;
 //}
 
 
-QList<QAction*>* occView::getRaytraceActions()
+QList<QAction*>* OpenCascadeView::getRaytraceActions()
 {
     initRaytraceActions();
     return _raytraceActions;
 }
 
-//void occView::initViewActions()
+//void OpenCascadeView::initViewActions()
 //{
 //    if (_viewActions)
 //        return;
@@ -398,99 +401,99 @@ QList<QAction*>* occView::getRaytraceActions()
 //    a = new QAction(QObject::tr("MNU_FITALL"), this);
 //    a->setToolTip(QObject::tr("TBR_FITALL"));
 //    a->setStatusTip(QObject::tr("TBR_FITALL"));
-//    connect(a, &QAction::triggered, this, &occView::fitAll);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::fitAll);
 //    _viewActions->insert(viewFitAll, a);
 
 //    a = new QAction(QObject::tr("MNU_FITAREA"), this );
 //    a->setToolTip(QObject::tr("TBR_FITAREA"));
 //    a->setStatusTip(QObject::tr("TBR_FITAREA"));
-//    connect(a, &QAction::triggered, this, &occView::fitArea);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::fitArea);
 
 //    a->setCheckable(true);
-//    connect(a, &QAction::toggled, this, &occView::updateToggled);
+//    connect(a, &QAction::toggled, this, &OpenCascadeView::updateToggled);
 //    _viewActions->insert(viewFitArea, a);
 
 //    a = new QAction(QObject::tr("MNU_ZOOM"), this );
 //    a->setToolTip( QObject::tr("TBR_ZOOM") );
 //    a->setStatusTip( QObject::tr("TBR_ZOOM") );
-//    connect(a, &QAction::triggered, this, &occView::zoom);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::zoom);
 
 //    a->setCheckable(true);
-//    connect(a, &QAction::toggled, this, &occView::updateToggled);
+//    connect(a, &QAction::toggled, this, &OpenCascadeView::updateToggled);
 //    _viewActions->insert(viewZoom, a );
 
 //    a = new QAction(QObject::tr("MNU_PAN"), this );
 //    a->setToolTip( QObject::tr("TBR_PAN") );
 //    a->setStatusTip( QObject::tr("TBR_PAN") );
-//    connect(a, &QAction::triggered, this, &occView::pan);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::pan);
 
 //    a->setCheckable(true);
-//    connect(a, &QAction::toggled, this, &occView::updateToggled);
+//    connect(a, &QAction::toggled, this, &OpenCascadeView::updateToggled);
 //    _viewActions->insert(viewPan, a );
 
 //    a = new QAction(QObject::tr("MNU_GLOBALPAN"), this );
 //    a->setToolTip( QObject::tr("TBR_GLOBALPAN") );
 //    a->setStatusTip( QObject::tr("TBR_GLOBALPAN") );
-//    connect(a, &QAction::triggered, this, &occView::globalPan);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::globalPan);
 
 //    a->setCheckable(true);
-//    connect(a, &QAction::toggled, this, &occView::updateToggled);
+//    connect(a, &QAction::toggled, this, &OpenCascadeView::updateToggled);
 //    _viewActions->insert(viewGlobalPan, a );
 
 //    a = new QAction(QObject::tr("MNU_FRONT"), this );
 //    a->setToolTip( QObject::tr("TBR_FRONT") );
 //    a->setStatusTip( QObject::tr("TBR_FRONT") );
-//    connect(a, &QAction::triggered, this, &occView::front);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::front);
 //    _viewActions->insert(viewFront, a );
 
 //    a = new QAction(QObject::tr("MNU_BACK"), this );
 //    a->setToolTip( QObject::tr("TBR_BACK") );
 //    a->setStatusTip( QObject::tr("TBR_BACK") );
-//    connect(a, &QAction::triggered, this, &occView::back);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::back);
 //    _viewActions->insert(viewBack, a);
 
 //    a = new QAction(QObject::tr("MNU_TOP"), this );
 //    a->setToolTip( QObject::tr("TBR_TOP") );
 //    a->setStatusTip( QObject::tr("TBR_TOP") );
-//    connect(a, &QAction::triggered, this, &occView::top);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::top);
 //    _viewActions->insert(viewTop, a );
 
 //    a = new QAction(QObject::tr("MNU_BOTTOM"), this );
 //    a->setToolTip( QObject::tr("TBR_BOTTOM") );
 //    a->setStatusTip( QObject::tr("TBR_BOTTOM") );
-//    connect(a, &QAction::triggered, this, &occView::bottom);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::bottom);
 //    _viewActions->insert(viewBottom, a );
 
 //    a = new QAction(QObject::tr("MNU_LEFT"), this );
 //    a->setToolTip( QObject::tr("TBR_LEFT") );
 //    a->setStatusTip( QObject::tr("TBR_LEFT") );
-//    connect(a, &QAction::triggered, this, &occView::left);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::left);
 //    _viewActions->insert(viewLeft, a );
 
 //    a = new QAction(QObject::tr("MNU_RIGHT"), this );
 //    a->setToolTip( QObject::tr("TBR_RIGHT") );
 //    a->setStatusTip( QObject::tr("TBR_RIGHT") );
-//    connect(a, &QAction::triggered, this, &occView::right);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::right);
 //    _viewActions->insert(viewRight, a );
 
 //    a = new QAction(QObject::tr("MNU_AXO"), this );
 //    a->setToolTip( QObject::tr("TBR_AXO") );
 //    a->setStatusTip( QObject::tr("TBR_AXO") );
-//    connect(a, &QAction::triggered, this, &occView::axo);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::axo);
 //    _viewActions->insert(viewAxo, a );
 
 //    a = new QAction(QObject::tr("MNU_ROTATION"), this );
 //    a->setToolTip( QObject::tr("TBR_ROTATION") );
 //    a->setStatusTip( QObject::tr("TBR_ROTATION") );
-//    connect(a, &QAction::triggered, this, &occView::rotation);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::rotation);
 //    a->setCheckable( true );
-//    connect(a, &QAction::toggled, this, &occView::updateToggled);
+//    connect(a, &QAction::toggled, this, &OpenCascadeView::updateToggled);
 //    _viewActions->insert(viewRotation, a );
 
 //    a = new QAction(QObject::tr("MNU_RESET"), this );
 //    a->setToolTip( QObject::tr("TBR_RESET") );
 //    a->setStatusTip( QObject::tr("TBR_RESET") );
-//    connect(a, &QAction::triggered, this, &occView::reset);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::reset);
 //    _viewActions->insert(viewReset, a );
 
 //    QActionGroup* ag = new QActionGroup(this);
@@ -498,7 +501,7 @@ QList<QAction*>* occView::getRaytraceActions()
 //    a = new QAction(QObject::tr("MNU_HLROFF"), this );
 //    a->setToolTip( QObject::tr("TBR_HLROFF") );
 //    a->setStatusTip( QObject::tr("TBR_HLROFF") );
-//    connect(a, &QAction::triggered, this, &occView::hlrOff);
+//    connect(a, &QAction::triggered, this, &OpenCascadeView::hlrOff);
 //    a->setCheckable( true );
 //    ag->addAction(a);
 //    _viewActions->insert(viewHlrOff, a);
@@ -506,7 +509,7 @@ QList<QAction*>* occView::getRaytraceActions()
 //    a = new QAction(QObject::tr("MNU_HLRON"), this );
 //    a->setToolTip( QObject::tr("TBR_HLRON") );
 //    a->setStatusTip( QObject::tr("TBR_HLRON") );
-//    connect(a, &QAction::triggered,this, &occView::hlrOn);
+//    connect(a, &QAction::triggered,this, &OpenCascadeView::hlrOn);
 
 //    a->setCheckable( true );
 //    ag->addAction(a);
@@ -514,7 +517,7 @@ QList<QAction*>* occView::getRaytraceActions()
 //}
 
 
-void occView::initRaytraceActions()
+void OpenCascadeView::initRaytraceActions()
 {
     if ( _raytraceActions )
         return;
@@ -527,7 +530,7 @@ void occView::initRaytraceActions()
     a->setStatusTip( QObject::tr("TBR_TOOL_RAYTRACING") );
     a->setCheckable( true );
     a->setChecked( false );
-    connect( a, &QAction::triggered, this, &occView::onRaytraceAction);
+    connect( a, &QAction::triggered, this, &OpenCascadeView::onRaytraceAction);
     _raytraceActions->insert(occViewEnums::toolRaytracingId, a );
 
     a = new QAction(QObject::tr("MNU_TOOL_SHADOWS"), this );
@@ -535,7 +538,7 @@ void occView::initRaytraceActions()
     a->setStatusTip( QObject::tr("TBR_TOOL_SHADOWS") );
     a->setCheckable( true );
     a->setChecked( true );
-    connect(a, &QAction::triggered, this, &occView::onRaytraceAction);
+    connect(a, &QAction::triggered, this, &OpenCascadeView::onRaytraceAction);
     _raytraceActions->insert(occViewEnums::toolShadowsId, a );
 
     a = new QAction(QObject::tr("MNU_TOOL_REFLECTIONS"), this );
@@ -543,7 +546,7 @@ void occView::initRaytraceActions()
     a->setStatusTip( QObject::tr("TBR_TOOL_REFLECTIONS") );
     a->setCheckable( true );
     a->setChecked( false );
-    connect(a, &QAction::triggered, this, &occView::onRaytraceAction);
+    connect(a, &QAction::triggered, this, &OpenCascadeView::onRaytraceAction);
     _raytraceActions->insert(occViewEnums::toolReflectionsId, a );
 
     a = new QAction(QObject::tr("MNU_TOOL_ANTIALIASING"), this );
@@ -551,12 +554,12 @@ void occView::initRaytraceActions()
     a->setStatusTip( QObject::tr("TBR_TOOL_ANTIALIASING") );
     a->setCheckable( true );
     a->setChecked( false );
-    connect(a, &QAction::triggered, this, &occView::onRaytraceAction);
+    connect(a, &QAction::triggered, this, &OpenCascadeView::onRaytraceAction);
     _raytraceActions->insert(occViewEnums::toolAntialiasingId, a );
 }
 
 
-void occView::activateCursor(occViewEnums::curAction3d mode)
+void OpenCascadeView::activateCursor(occViewEnums::curAction3d mode)
 {
     switch( mode )
     {
@@ -583,7 +586,7 @@ void occView::activateCursor(occViewEnums::curAction3d mode)
 }
 
 
-void occView::mousePressEvent(QMouseEvent* event)
+void OpenCascadeView::mousePressEvent(QMouseEvent* event)
 {
     Graphic3d_Vec2i point;
     point.SetValues(_devPx*event->pos().x(), _devPx*event->pos().y());
@@ -595,7 +598,7 @@ void occView::mousePressEvent(QMouseEvent* event)
 }
 
 
-void occView::mouseReleaseEvent(QMouseEvent* event)
+void OpenCascadeView::mouseReleaseEvent(QMouseEvent* event)
 {
     Graphic3d_Vec2i point;
     point.SetValues(_devPx*event->pos().x(), _devPx*event->pos().y());
@@ -615,7 +618,7 @@ void occView::mouseReleaseEvent(QMouseEvent* event)
         popup(point.x(), point.y());
 }
 
-void occView::mouseMoveEvent(QMouseEvent* event)
+void OpenCascadeView::mouseMoveEvent(QMouseEvent* event)
 {
     Graphic3d_Vec2i point;
     point.SetValues(_devPx*event->pos().x(), _devPx*event->pos().y());
@@ -624,7 +627,7 @@ void occView::mouseMoveEvent(QMouseEvent* event)
 }
 
 
-void occView::wheelEvent(QWheelEvent* event)
+void OpenCascadeView::wheelEvent(QWheelEvent* event)
 {
     Graphic3d_Vec2i pos;
     pos.SetValues(event->position().x(), event->position().y());
@@ -641,13 +644,13 @@ void occView::wheelEvent(QWheelEvent* event)
         updateView();
 }
 
-void occView::updateView()
+void OpenCascadeView::updateView()
 {
     this->update();
 }
 
 
-void occView::defineMouseGestures()
+void OpenCascadeView::defineMouseGestures()
 {
     myMouseGestureMap.Clear();
     AIS_MouseGesture aRot = AIS_MouseGesture_RotateOrbit;
@@ -679,7 +682,7 @@ void occView::defineMouseGestures()
 }
 
 
-void occView::popup(int /*x*/, int /*y*/)
+void OpenCascadeView::popup(int /*x*/, int /*y*/)
 {
     //QMdiArea* ws = ApplicationCommonWindow::getWorkspace();
     //QMdiSubWindow* w = ws->activeSubWindow();
@@ -714,18 +717,18 @@ void occView::popup(int /*x*/, int /*y*/)
         auto contextMenu = occViewContextMenu(nullptr, _curDrawStyle);
 
         //connections
-        connect(&contextMenu, &occViewContextMenu::fitAll, this, &occView::fitAll);
-        connect(&contextMenu, &occViewContextMenu::fitArea, this, &occView::fitArea);
-        connect(&contextMenu, &occViewContextMenu::axo, this, &occView::axo);
-        connect(&contextMenu, &occViewContextMenu::front, this, &occView::front);
-        connect(&contextMenu, &occViewContextMenu::back, this, &occView::back);
-        connect(&contextMenu, &occViewContextMenu::left, this, &occView::left);
-        connect(&contextMenu, &occViewContextMenu::right, this, &occView::right);
-        connect(&contextMenu, &occViewContextMenu::top, this, &occView::top);
-        connect(&contextMenu, &occViewContextMenu::bottom, this, &occView::bottom);
-        connect(&contextMenu, &occViewContextMenu::wireframe, this, &occView::wireframe);
-        connect(&contextMenu, &occViewContextMenu::hlrOn, this, &occView::hlrOn);
-        connect(&contextMenu, &occViewContextMenu::shaded, this, &occView::shaded);
+        connect(&contextMenu, &occViewContextMenu::fitAll, this, &OpenCascadeView::fitAll);
+        connect(&contextMenu, &occViewContextMenu::fitArea, this, &OpenCascadeView::fitArea);
+        connect(&contextMenu, &occViewContextMenu::axo, this, &OpenCascadeView::axo);
+        connect(&contextMenu, &occViewContextMenu::front, this, &OpenCascadeView::front);
+        connect(&contextMenu, &occViewContextMenu::back, this, &OpenCascadeView::back);
+        connect(&contextMenu, &occViewContextMenu::left, this, &OpenCascadeView::left);
+        connect(&contextMenu, &occViewContextMenu::right, this, &OpenCascadeView::right);
+        connect(&contextMenu, &occViewContextMenu::top, this, &OpenCascadeView::top);
+        connect(&contextMenu, &occViewContextMenu::bottom, this, &OpenCascadeView::bottom);
+        connect(&contextMenu, &occViewContextMenu::wireframe, this, &OpenCascadeView::wireframe);
+        connect(&contextMenu, &occViewContextMenu::hlrOn, this, &OpenCascadeView::hlrOn);
+        connect(&contextMenu, &occViewContextMenu::shaded, this, &OpenCascadeView::shaded);
 
         // execute menu
         contextMenu.exec(QCursor::pos());
@@ -747,13 +750,13 @@ void occView::popup(int /*x*/, int /*y*/)
 
 //            QAction* a = new QAction( QObject::tr("Change Background"), this );
 //            a->setToolTip( QObject::tr("TBR_CH_BACK") );
-//            connect(a, &QAction::triggered, this, &occView::onBackground);
+//            connect(a, &QAction::triggered, this, &OpenCascadeView::onBackground);
 //            _backMenu->addAction(a);
 //            addItemInPopup(_backMenu);
 
 //            a = new QAction( QObject::tr("MNU_CH_ENV_MAP"), this );
 //            a->setToolTip( QObject::tr("TBR_CH_ENV_MAP") );
-//            connect(a, &QAction::triggered, this, &occView::onEnvironmentMap);
+//            connect(a, &QAction::triggered, this, &OpenCascadeView::onEnvironmentMap);
 //            a->setCheckable(true);
 //            a->setChecked(false);
 //            _backMenu->addAction(a);
@@ -766,12 +769,12 @@ void occView::popup(int /*x*/, int /*y*/)
     //  w->setFocus();
 }
 
-void occView::addItemInPopup(QMenu* /* menu */)
+void OpenCascadeView::addItemInPopup(QMenu* /* menu */)
 {
     //empty
 }
 
-//void occView::noActiveActions()
+//void OpenCascadeView::noActiveActions()
 //{
 //    for (int i = viewFitAll; i < viewHlrOff ; i++ )
 //    {
@@ -789,7 +792,7 @@ void occView::addItemInPopup(QMenu* /* menu */)
 //    }
 //}
 
-void occView::onBackground()
+void OpenCascadeView::onBackground()
 {
     QColor aColor ;
     Standard_Real R1;
@@ -811,7 +814,7 @@ void occView::onBackground()
 }
 
 
-void occView::onEnvironmentMap()
+void OpenCascadeView::onEnvironmentMap()
 {
     if (_backMenu->actions().at(1)->isChecked())
     {
@@ -830,7 +833,7 @@ void occView::onEnvironmentMap()
     _view->Redraw();
 }
 
-bool occView::dump(Standard_CString file)
+bool OpenCascadeView::dump(Standard_CString file)
 {
     return _view->Dump(file);
 }

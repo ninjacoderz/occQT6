@@ -27,8 +27,7 @@
 *****************************************************************************/
 
 
-#include "occwidget.h"
-
+#include "opencascadewidget.h"
 #include <QApplication>
 
 int main(int argc, char *argv[])
@@ -36,7 +35,8 @@ int main(int argc, char *argv[])
     QCoreApplication::setAttribute (Qt::AA_UseDesktopOpenGL);
 
     QApplication a(argc, argv);
-    occWidget w;
+    OpenCascadeWidget w;
     w.show();
+
     return a.exec();
 }

@@ -45,8 +45,8 @@ CAS_LIB_DIR = C:/occt/win64/vc19/lib
 #}
 
 macx {
-CAS_INC_DIR = /Users/marius/occt/include/opencascade/
-CAS_LIB_DIR = /Users/marius/occt/lib/
+CAS_INC_DIR = /Users/binhnguyenthanh/Documents/OCCT/OCCT/build/include/opencascade/
+CAS_LIB_DIR = /Users/binhnguyenthanh/Documents/OCCT/OCCT/build/mac64/clang/lib/
 }
 
 # major, minor
@@ -95,27 +95,28 @@ HEADERS += \
     src/customtoolbutton.h \
     src/emptyspacerwidget.h \
     src/hirespixmap.h \
-    src/occview.h \
     src/occviewcontextmenu.h \
     src/occviewenums.h \
-    src/occwidget.h \
-    src/occwindow.h
+    src/opencascadeview.h \
+    src/opencascadewidget.h \
+    src/opencascadewindow.h
 
 
 SOURCES += \
     src/customtoolbutton.cpp \
     src/emptyspacerwidget.cpp \
     src/main.cpp \
-    src/occview.cpp \
     src/occviewcontextmenu.cpp \
-    src/occwidget.cpp \
-    src/occwindow.cpp
+    src/opencascadeview.cpp \
+    src/opencascadewidget.cpp \
+    src/opencascadewindow.cpp
 
 RESOURCES += \
     icons.qrc
 
 macx {
     QMAKE_MACOSX_DEPLOYMENT_TARGET = 11.0
+    QMAKE_RPATHDIR += $$CAS_LIB_DIR
 }
 
 win32 {
@@ -135,8 +136,7 @@ LIBS += \
 LIBS += \
     -lTKOpenGl  \
     -lTKService \
-    -lTKV3d \
-    -lTKXSDRAW
+    -lTKV3d
 
 # occ module modeling libs
 LIBS += \

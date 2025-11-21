@@ -37,18 +37,18 @@
 #include <AIS_ColoredShape.hxx>
 
 // project headers
-#include "occview.h"
+#include "opencascadeview.h"
 
-class occWidget : public QWidget
+class OpenCascadeWidget : public QWidget
 {
     Q_OBJECT
 
 public:
-    occWidget(QWidget *parent = nullptr);
-    ~occWidget() = default;
+    OpenCascadeWidget(QWidget *parent = nullptr);
+    ~OpenCascadeWidget();
 
 private:
-    occView* _occView;
+    OpenCascadeView* _occView;
 
     QToolBar* _toolBar;
 

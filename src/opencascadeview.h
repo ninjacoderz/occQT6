@@ -7,8 +7,8 @@
 **  OpenCASCADE/samples/qt/Common/src/View.h                                **
 *****************************************************************************/
 
-#ifndef OCCVIEW_H
-#define OCCVIEW_H
+#ifndef OPENCASCADEVIEW_H
+#define OPENCASCADEVIEW_H
 
 // Qt headers
 #include <Standard_WarningsDisable.hxx>
@@ -26,19 +26,19 @@
 
 class TopoDS_Shape;
 
-class occView : public QWidget, protected AIS_ViewController
+class OpenCascadeView : public QWidget, protected AIS_ViewController
 {
     Q_OBJECT
 
 public:
 
     // constructor
-    occView(QWidget* parent = nullptr );
+    OpenCascadeView(QWidget* parent = nullptr );
 
     // destructor
-    ~occView();
+    ~OpenCascadeView();
 
-    //explicit occView(QWidget *parent = nullptr);
+    //explicit OpenCascadeView(QWidget *parent = nullptr);
     //const Handle(AIS_InteractiveContext)& getContext() const { return _context;}
 
     void init();
@@ -188,4 +188,4 @@ private:
     void initRaytraceActions();
 };
 
-#endif // OCCVIEW_H
+#endif // OPENCASCADEVIEW_H
